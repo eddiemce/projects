@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Members • Member Tracker{% endblock %}
+
+{% block content %}
+  <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-50">Members</h1>
+        <p class="text-sm text-slate-400 mt-1">
+          {{ total }} member{{ total != 1 and 's' or '' }} found
+        </p>
+      </div>
+
+      <form method="get" action="/" class="flex w-full gap-2 sm:w-auto">
+        <input
+          type="text"
+          name="q"
+          value="{{ query }}"
+          placeholder="Search by name, email, or tag"
+          class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        >
+        <button
+          type="submit"
+          class="inline-flex items-center rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-medium text-slate-100 hover:bg-slate-700"
+        >
+          Search
+        </button>
+      </form>
+    </div>
+
+    {% if members %}
+      <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 shadow-lg shadow-slate-900/40">
+        <table class="min-w-full divide-y divide-slate-800 text-sm">
+          <thead class="bg-slate-900/80">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Member</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Contact</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Status</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Membership</th>
+              <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Tags</th>
+              <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-900/40">
+            {% for member in members %}
+              <tr class="hover:bg-slate-800/60 transition-colors">
+                <td class="px-4 py-3 align-top">
+                  <div class="flex flex-col">
+                    <a href="/members/{{ member.id }}" class="font-medium text-slate-50 hover:text-emerald-400">
+                      {{ member.first_name }} {{ member.last_name }}
+                    </a>
+                    <p class="text-xs text-slate-500 mt-0.5">ID #{{ member.id }}</p>
+                  </div>
+                </td>
+                <td class="px-4 py-3 align-top">
+                  <div class="flex flex-col gap-0.5 text-xs text-slate-300">
+                    <p>{{ member.email }}</p>
+                    {% if member.phone %}
+                      <p class="text-slate-400">{{ member.phone }}</p>
+                    {% endif %}
+                  </div>
+                </td>
+                <td class="px-4 py-3 align-top">
+                  <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium
+                    {% if member.status == 'active' %}
+                      bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/40
+                    {% elif member.status == 'inactive' %}
+                      bg-slate-700/40 text-slate-200 ring-1 ring-slate-600/60
+                    {% else %}
+                      bg-amber-500/10 text-amber-300 ring-1 ring-amber-500/40
+                    {% endif %}
+                  ">
+                    {{ member.status | capitalize }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 align-top text-sm text-slate-200">
+                  {{ member.membership_type or "–" }}
+                </td>
+                <td class="px-4 py-3 align-top">
+                  {% if member.tags %}
+                    <div class="flex flex-wrap gap-1">
+                      {% for tag in member.tags.split(',') %}
+                        <span class="inline-flex items-center rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200">
+                          {{ tag.strip() }}
+                        </span>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <span class="text-xs text-slate-500">No tags</span>
+                  {% endif %}
+                </td>
+                <td class="px-4 py-3 align-top text-right text-xs">
+                  <div class="inline-flex items-center gap-2">
+                    <a
+                      href="/members/{{ member.id }}"
+                      class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200 hover:bg-slate-800"
+                    >
+                      View
+                    </a>
+                    <a
+                      href="/members/{{ member.id }}/edit"
+                      class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200 hover:bg-slate-800"
+                    >
+                      Edit
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 px-6 py-10 text-center">
+        <h2 class="text-lg font-semibold text-slate-50">No members yet</h2>
+        <p class="mt-2 text-sm text-slate-400">
+          Get started by adding your first member. You can track their contact details, membership type, and notes.
+        </p>
+        <a
+          href="/members/new"
+          class="mt-6 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-emerald-950 shadow-sm hover:bg-emerald-400"
+        >
+          <span>＋</span>
+          <span>Add member</span>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+

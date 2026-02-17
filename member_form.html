@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% if member %}
+  {% set page_title = "Edit member" %}
+{% else %}
+  {% set page_title = "New member" %}
+{% endif %}
+
+{% block title %}{{ page_title }} • Member Tracker{% endblock %}
+
+{% block content %}
+  <div class="max-w-3xl space-y-6">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-50">
+          {{ page_title }}
+        </h1>
+        <p class="mt-1 text-sm text-slate-400">
+          {% if member %}
+            Update this member&apos;s details.
+          {% else %}
+            Capture contact details, membership info, and tags.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <form
+      method="post"
+      action="{% if member %}/members/{{ member.id }}{% else %}/members{% endif %}"
+      class="space-y-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-lg shadow-slate-950/40"
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label for="first_name" class="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+            First name
+          </label>
+          <input
+            type="text"
+            id="first_name"
+            name="first_name"
+            required
+            value="{{ member.first_name if member else '' }}"
+            class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          >
+        </div>
+        <div class="space-y-1.5">
+          <label for="last_name" class="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+            Last name
+          </label>
+          <input
+            type="text"
+            id="last_name"
+            name="last_name"
+            required
+            value="{{ member.last_name if member else '' }}"
+            class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          >
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label for="email" class="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+            Email
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            {% if not member %}required{% endif %}
+            value="{{ member.email if member else '' }}"
+            {% if member %}readonly{% endif %}
+            class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 {% if member %}opacity-80 cursor-not-allowed{% endif %}"
+          >
+          {% if member %}
+            <p class="mt-1 text-xs text-slate-500">
+              Email can&apos;t be changed once created.
+            </p>
+          {% endif %}
+        </div>
+        <div class="space-y-1.5">
+          <label for="phone" class="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+            Phone
+          </label>
+          <input
+            type="text"
+            id="phone"
+            name="phone"
+            value="{{ member.phone if member and member.phone else '' }}"
+            class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            placeholder="+1 555 123 4567"
+          >
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="space-y-1.5">
+          <label for="status" class="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+            Status
+          </label>
+          <select
+            id="status"
+            name="status"
+            class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          >
+            {% set current_status = member.status if member else 'active' %}
+            <option value="active" {{ 'selected' if current_status == 'active' else '' }}>Active</option>
+            <option value="inactive" {{ 'selected' if current_status == 'inactive' else '' }}>Inactive</option>
+            <option value="paused" {{ 'selected' if current_status == 'paused' else '' }}>Paused</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label for="membership_type" class="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+            Membership type
+          </label>
+          <input
+            type="text"
+            id="membership_type"
+            name="membership_type"
+            value="{{ member.membership_type if member and member.membership_type else '' }}"
+            placeholder="Gold, Standard, Monthly..."
+            class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          >
+        </div>
+        <div class="space-y-1.5">
+          <label for="tags" class="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+            Tags
+          </label>
+          <input
+            type="text"
+            id="tags"
+            name="tags"
+            value="{{ member.tags if member and member.tags else '' }}"
+            placeholder="vip, newsletter, sponsor"
+            class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          >
+          <p class="mt-1 text-xs text-slate-500">
+            Separate tags with commas.
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="notes" class="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+          Notes
+        </label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows="4"
+          class="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          placeholder="Add any relevant context, preferences, or history."
+        >{{ member.notes if member and member.notes else '' }}</textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 pt-2">
+        <a
+          href="{% if member %}/members/{{ member.id }}{% else %}/{% endif %}"
+          class="text-sm text-slate-400 hover:text-slate-200"
+        >
+          Cancel
+        </a>
+        <div class="flex items-center gap-3">
+          {% if member %}
+            <button
+              type="submit"
+              class="inline-flex items-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-emerald-950 shadow-sm hover:bg-emerald-400"
+            >
+              Save changes
+            </button>
+          {% else %}
+            <button
+              type="submit"
+              class="inline-flex items-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-emerald-950 shadow-sm hover:bg-emerald-400"
+            >
+              Create member
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

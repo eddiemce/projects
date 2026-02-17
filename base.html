@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Member Tracker{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="min-h-screen flex flex-col">
+      <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
+        <div class="mx-auto max-w-6xl px-4 py-4 flex items-center justify-between">
+          <a href="/" class="flex items-center gap-2">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/40">
+              MT
+            </span>
+            <span class="text-lg font-semibold tracking-tight">Member Tracker</span>
+          </a>
+          <nav class="flex items-center gap-3 text-sm text-slate-300">
+            <a href="/" class="hover:text-emerald-400 transition-colors">Members</a>
+            <a href="/members/new" class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-1.5 text-sm font-medium text-emerald-950 shadow-sm hover:bg-emerald-400 transition-colors">
+              <span>＋</span>
+              <span>New member</span>
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="flex-1">
+        <div class="mx-auto max-w-6xl px-4 py-8">
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+
+      <footer class="border-t border-slate-800 bg-slate-900/80">
+        <div class="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-500 flex items-center justify-between">
+          <p>Member Tracker • Demo app</p>
+          <p>Built with FastAPI &amp; Tailwind</p>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
+
